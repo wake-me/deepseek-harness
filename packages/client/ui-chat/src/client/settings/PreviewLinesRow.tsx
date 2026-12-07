@@ -1,9 +1,9 @@
 /** General Settings row for the streaming Think preview window line count. */
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { IconChevronDownOutlineRegular, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import { IconChevronDownOutlineRegular, Menu } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ReasoningPreviewLines } from '../../chat-settings.ts'
 import { REASONING_PREVIEW_LINES_VALUES } from '../../chat-settings.ts'
 import css from './PreviewLinesRow.module.css'
@@ -32,7 +32,11 @@ export type PreviewLinesRowProps =
 export function PreviewLinesRow({ useReasoningPreviewLines, setReasoningPreviewLines, t }: PreviewLinesRowProps) {
   const count = useReasoningPreviewLines(value => value)
   const [open, setOpen] = useState(false)
-  const closeMenu = () => { setOpen(false) }
+  const closeMenu = useCallback(() => { setOpen(false) }, [])
+  const selectLines = useCallback((id: string) => {
+    closeMenu()
+    setReasoningPreviewLines(Number(id) as ReasoningPreviewLines)
+  }, [closeMenu, setReasoningPreviewLines])
   const selector = (
     <button
       type="button"
@@ -60,10 +64,7 @@ export function PreviewLinesRow({ useReasoningPreviewLines, setReasoningPreviewL
           label: value === 1 ? t('settings.preview.original') : t('settings.preview.lines', { count: value }),
         }))}
         selectedId={String(count)}
-        onSelect={(id) => {
-          closeMenu()
-          setReasoningPreviewLines(Number(id) as ReasoningPreviewLines)
-        }}
+        onSelect={selectLines}
         align="end"
         portal
         anchor={selector}
